@@ -30,13 +30,13 @@ Built for **Claude Code**, **Codex**, **Cursor**, and any terminal workflow: pip
 ## Quick Start
 
 ```bash
-# Render any Markdown file directly (no LLM needed)
-npx bentocard render notes.md --out card.html
+# Run directly from GitHub (zero install)
+npx github:tiaby/bentocard render notes.md --out card.html
 
 # Or pipe structured JSON from your coding agent
-cat brief.json | npx bentocard render - --theme terminal --out card.html
+cat brief.json | npx github:tiaby/bentocard render - --theme terminal --out card.html
 
-# Try the built-in examples
+# Or clone and run locally
 git clone https://github.com/tiaby/bentocard.git
 cd bentocard
 npm run demo
