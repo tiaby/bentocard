@@ -1,0 +1,46 @@
+{
+  "name": "bentocard",
+  "version": "0.1.0",
+  "description": "Turn messy notes, links, or tables into a shareable one-page Bento card in 50ms — zero dependencies, zero API cost.",
+  "type": "module",
+  "bin": {
+    "bentocard": "bin/bentocard.js"
+  },
+  "files": [
+    "bin",
+    "src",
+    "skills",
+    "examples",
+    "docs/logo.svg",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "demo": "node bin/bentocard.js render examples/claude-vs-codex.json --out examples/claude-vs-codex.html"
+  },
+  "keywords": [
+    "agent-skill",
+    "claude-code",
+    "codex",
+    "cursor",
+    "cli",
+    "html",
+    "bento",
+    "card",
+    "infographic",
+    "zero-dependency"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/tiaby/bentocard.git"
+  },
+  "homepage": "https://github.com/tiaby/bentocard#readme",
+  "bugs": {
+    "url": "https://github.com/tiaby/bentocard/issues"
+  },
+  "license": "MIT"
+}

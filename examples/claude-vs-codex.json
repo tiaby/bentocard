@@ -1,0 +1,57 @@
+{
+  "kicker": "OSS LAUNCH STRATEGY",
+  "title": "Zero-Cost Open-Source Flagship Architecture",
+  "subtitle": "Comparing Agent Skill + Local CLI vs. Browser Static Web Tool",
+  "takeaway": "Ship an Agent Skill + zero-dependency CLI so users spend their own coding-agent tokens while you pay $0 in API or server costs.",
+  "theme": "bento",
+  "date": "2026-12-16",
+  "cards": [
+    {
+      "title": "Unit Economics & Targets",
+      "type": "kpi",
+      "span": 2,
+      "items": [
+        { "label": "Creator API Cost", "value": "$0.00", "note": "Runs on user agent" },
+        { "label": "Render Speed", "value": "<50ms", "note": "Pure Node.js, 0 deps" },
+        { "label": "Target Contributors", "value": "20+", "note": "1-file theme PRs" },
+        { "label": "Target Stars", "value": "1,000+", "note": "Claude / Codex OSS" }
+      ]
+    },
+    {
+      "title": "Approach Comparison",
+      "type": "compare",
+      "span": 2,
+      "columns": ["Model", "Server / API Cost", "Time to Value", "GitHub Star Appeal"],
+      "rows": [
+        ["1. Agent Skill + Local CLI", "$0 (User subscription)", "< 30s in terminal", "High (Claude / Codex ecosystem)"],
+        ["2. Browser Static Tool", "$0 (No AI summary)", "< 10s via URL", "Medium (harder PR loop)"],
+        ["3. Hosted AI Web App", "High burn rate", "< 20s via URL", "Low (SaaS, not dev infra)"]
+      ]
+    },
+    {
+      "title": "Option 1 Trade-offs",
+      "type": "proscons",
+      "pros": [
+        "Zero token or server burn for the maintainer",
+        "Natural fit for Claude Code & Codex OSS programs",
+        "1-file theme plugins make external PRs trivial"
+      ],
+      "cons": [
+        "Limited to users who already run coding agents",
+        "Requires clean install path (npx + plugin)"
+      ]
+    },
+    {
+      "title": "Execution Roadmap",
+      "type": "steps",
+      "items": [
+        { "title": "Validate 1-file HTML Bento output", "detail": "Confirm 30-second shareable visual quality" },
+        { "title": "Ship npm package + SKILL.md", "detail": "Zero-config npx + Claude/Codex skill install" },
+        { "title": "Open 20 theme good-first-issues", "detail": "Invite community themes for contributor milestone" }
+      ]
+    }
+  ],
+  "sources": [
+    { "label": "BentoCard Repo", "url": "https://github.com/tiaby/bentocard" }
+  ]
+}

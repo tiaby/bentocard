@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Q1 Infra Decision: Self-Hosted vs Managed</title>
+<style>
+  :root {
+    --bg: #0b0f17;
+    --surface: #131924;
+    --surface-alt: #192231;
+    --border: #263244;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --accent: #38bdf8;
+    --accent-soft: #0c2538;
+    --good: #4ade80;
+    --good-soft: #0a291a;
+    --warn: #fbbf24;
+    --warn-soft: #2b2108;
+    --bad: #f87171;
+    --bad-soft: #2d1215;
+    --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Noto Sans KR', sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-sans);
+    line-height: 1.5;
+    padding: 24px 16px 48px;
+  }
+  .shell {
+    max-width: 980px;
+    margin: 0 auto;
+  }
+  .toolbar {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+  }
+  .toolbar select, .toolbar button {
+    font: inherit;
+    font-size: 12px;
+    padding: 6px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    cursor: pointer;
+  }
+  .toolbar button:hover { border-color: var(--accent); }
+  .hero {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px;
+    margin-bottom: 14px;
+  }
+  .hero-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 10px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+  .kicker {
+    color: var(--accent);
+    background: var(--accent-soft);
+    padding: 3px 8px;
+    border-radius: 999px;
+    font-weight: 700;
+  }
+  h1 {
+    margin: 0 0 8px;
+    font-size: clamp(22px, 3.2vw, 30px);
+    line-height: 1.22;
+    letter-spacing: -0.02em;
+  }
+  .subtitle {
+    margin: 0;
+    color: var(--muted);
+    font-size: 15px;
+  }
+  .takeaway {
+    margin-top: 16px;
+    padding: 12px 14px;
+    border-radius: 10px;
+    background: var(--accent-soft);
+    border-left: 3px solid var(--accent);
+    font-size: 14px;
+    font-weight: 500;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 18px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .span-2 { grid-column: span 2; }
+  .card-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+  .card-head h2 {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+  .badge {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--surface-alt);
+    border: 1px solid var(--border);
+    color: var(--muted);
+  }
+  .card-text { margin: 0; font-size: 14px; }
+  .bullet-list { margin: 0; padding-left: 18px; font-size: 14px; display: flex; flex-direction: column; gap: 6px; }
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+    gap: 10px;
+  }
+  .kpi-item {
+    background: var(--surface-alt);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px;
+  }
+  .kpi-label { font-size: 12px; color: var(--muted); }
+  .kpi-val { font-size: 20px; font-weight: 700; margin-top: 2px; font-family: var(--font-mono); }
+  .kpi-note { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--border); }
+  th { font-size: 12px; color: var(--muted); font-weight: 600; background: var(--surface-alt); }
+  td.row-head { font-weight: 600; }
+  .pc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .pc-col { border-radius: 10px; padding: 12px 14px; font-size: 13px; }
+  .pc-pro { background: var(--good-soft); }
+  .pc-con { background: var(--bad-soft); }
+  .pc-head { font-weight: 700; margin-bottom: 6px; font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; }
+  .pc-pro .pc-head { color: var(--good); }
+  .pc-con .pc-head { color: var(--bad); }
+  .pc-col ul { margin: 0; padding-left: 16px; display: flex; flex-direction: column; gap: 4px; }
+  .steps-list { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 8px; font-size: 14px; }
+  .step-title { font-weight: 600; }
+  .step-detail { font-size: 13px; color: var(--muted); }
+  .callout { padding: 12px 14px; border-radius: 10px; font-size: 14px; }
+  .tone-accent { background: var(--accent-soft); border-left: 3px solid var(--accent); }
+  .tone-good { background: var(--good-soft); border-left: 3px solid var(--good); }
+  .tone-warn { background: var(--warn-soft); border-left: 3px solid var(--warn); }
+  .tone-bad { background: var(--bad-soft); border-left: 3px solid var(--bad); }
+  .callout-text { font-weight: 600; }
+  .callout-sub { font-size: 13px; color: var(--muted); margin-top: 4px; }
+  .footer {
+    margin-top: 16px;
+    padding: 12px 4px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .sources a { color: var(--accent); text-decoration: none; }
+  .sources a:hover { text-decoration: underline; }
+  @media (max-width: 700px) {
+    .grid { grid-template-columns: 1fr; }
+    .span-2 { grid-column: span 1; }
+    .pc-grid { grid-template-columns: 1fr; }
+  }
+  @media print {
+    body { background: #fff; padding: 0; }
+    .toolbar { display: none; }
+    .card, .hero { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+  <main class="shell">
+    <div class="toolbar">
+      <select id="themeSelect" aria-label="Theme"><option value="bento">Bento Light</option><option value="editorial">Warm Paper</option><option value="terminal" selected>Midnight Slate</option><option value="nord">Nord Frost</option><option value="notion">Clean Docs</option><option value="sunset">Warm Coral</option></select>
+      <button type="button" id="copyBtn">Copy text summary</button>
+      <button type="button" onclick="window.print()">Print / Save PDF</button>
+    </div>
+
+    <header class="hero">
+      <div class="hero-top">
+        <span class="kicker">BENTO CARD</span>
+        <span>2026-12-16</span>
+      </div>
+      <h1>Q1 Infra Decision: Self-Hosted vs Managed</h1>
+      
+      <div class="takeaway">Move static preview hosting to GitHub Pages now; defer hosted backend until 5,000+ weekly active cards.</div>
+    </header>
+
+    <div class="grid">
+      <section class="card span-2">
+        <div class="card-head">
+          <h2>Key Comparison</h2>
+          
+        </div>
+        <div class="card-body"><div class="table-wrap"><table>
+      <thead><tr><th>Option</th><th>Monthly Cost</th><th>Setup Time</th><th>Maintainer Effort</th></tr></thead>
+      <tbody><tr><td class="row-head">Skill + Local CLI</td><td class="">$0</td><td class="">30 sec</td><td class="">Low</td></tr><tr><td class="row-head">Static Web + BYOK</td><td class="">$0</td><td class="">0 sec</td><td class="">Low</td></tr><tr><td class="row-head">Managed SaaS</td><td class="">$40–$200+</td><td class="">5 min</td><td class="">High</td></tr></tbody>
+    </table></div></div>
+      </section>
+<section class="card ">
+        <div class="card-head">
+          <h2>Highlights</h2>
+          
+        </div>
+        <div class="card-body"><ul class="bullet-list"><li><strong>Zero API burn</strong>: Users spend their own coding-agent tokens or paste Markdown directly</li><li><strong>Single-file output</strong>: One HTML file works offline in Slack, Discord, email, and mobile</li><li><strong>Instant theme swap</strong>: Built-in `bento`, `editorial`, `terminal`, `nord`, `notion`, and `sunset` themes</li></ul></div>
+      </section>
+<section class="card ">
+        <div class="card-head">
+          <h2>Action Plan</h2>
+          
+        </div>
+        <div class="card-body"><ol class="steps-list"><li>
+          <div class="step-title">Publish CLI &amp; Skill</div>
+          <div class="step-detail">Ship `npx bentocard` and `SKILL.md` for Claude Code, Codex, and Cursor</div>
+        </li><li>
+          <div class="step-title">Collect Theme PRs</div>
+          <div class="step-detail">Open 10+ beginner-friendly theme issues in `src/themes.js`</div>
+        </li><li>
+          <div class="step-title">Add PNG Export</div>
+          <div class="step-detail">Ship optional local Playwright/Canvas screenshot helper</div>
+        </li></ol></div>
+      </section>
+    </div>
+
+    <footer class="footer">
+      <span>Self-contained single-file brief</span>
+      <span>Built with <a href="https://github.com/tiaby/bentocard" target="_blank" rel="noopener"><strong>BentoCard</strong></a> · zero API runtime</span>
+    </footer>
+  </main>
+  <script>
+    const THEMES = {"bento":{"name":"bento","label":"Bento Light","bg":"#f5f5f7","surface":"#ffffff","surfaceAlt":"#f9fafb","border":"#e5e7eb","text":"#111827","muted":"#6b7280","accent":"#2563eb","accentSoft":"#eff6ff","good":"#16a34a","goodSoft":"#f0fdf4","warn":"#d97706","warnSoft":"#fffbeb","bad":"#dc2626","badSoft":"#fef2f2","fontSans":"-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Noto Sans KR', sans-serif","fontMono":"ui-monospace, SFMono-Regular, Menlo, Consolas, monospace"},"editorial":{"name":"editorial","label":"Warm Paper","bg":"#f7f3eb","surface":"#fffdf8","surfaceAlt":"#f3ede2","border":"#e2d9c8","text":"#1f1d1a","muted":"#6e6559","accent":"#b45309","accentSoft":"#fef3c7","good":"#15803d","goodSoft":"#ecfdf5","warn":"#b45309","warnSoft":"#fffbeb","bad":"#b91c1c","badSoft":"#fef2f2","fontSans":"Georgia, 'Noto Serif KR', 'Apple SD Gothic Neo', serif","fontMono":"ui-monospace, SFMono-Regular, Menlo, Consolas, monospace"},"terminal":{"name":"terminal","label":"Midnight Slate","bg":"#0b0f17","surface":"#131924","surfaceAlt":"#192231","border":"#263244","text":"#f1f5f9","muted":"#94a3b8","accent":"#38bdf8","accentSoft":"#0c2538","good":"#4ade80","goodSoft":"#0a291a","warn":"#fbbf24","warnSoft":"#2b2108","bad":"#f87171","badSoft":"#2d1215","fontSans":"-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Noto Sans KR', sans-serif","fontMono":"ui-monospace, SFMono-Regular, Menlo, Consolas, monospace"},"nord":{"name":"nord","label":"Nord Frost","bg":"#2e3440","surface":"#3b4252","surfaceAlt":"#434c5e","border":"#4c566a","text":"#eceff4","muted":"#d8dee9","accent":"#88c0d0","accentSoft":"#2e404c","good":"#a3be8c","goodSoft":"#2d3b32","warn":"#ebcb8b","warnSoft":"#3d3728","bad":"#bf616a","badSoft":"#3f272c","fontSans":"-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Noto Sans KR', sans-serif","fontMono":"ui-monospace, SFMono-Regular, Menlo, Consolas, monospace"},"notion":{"name":"notion","label":"Clean Docs","bg":"#ffffff","surface":"#ffffff","surfaceAlt":"#f7f6f3","border":"#e9e9e7","text":"#37352f","muted":"#787774","accent":"#2383e2","accentSoft":"#eef6fd","good":"#0f7b6c","goodSoft":"#eefaf7","warn":"#d9730d","warnSoft":"#fdf5eb","bad":"#e03e3e","badSoft":"#fdeeee","fontSans":"-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Noto Sans KR', sans-serif","fontMono":"ui-monospace, SFMono-Regular, Menlo, Consolas, monospace"},"sunset":{"name":"sunset","label":"Warm Coral","bg":"#fff7f2","surface":"#ffffff","surfaceAlt":"#fff0e8","border":"#f5d5c6","text":"#231917","muted":"#7c5f57","accent":"#e11d48","accentSoft":"#ffe4e6","good":"#059669","goodSoft":"#ecfdf5","warn":"#d97706","warnSoft":"#fffbeb","bad":"#dc2626","badSoft":"#fef2f2","fontSans":"-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Noto Sans KR', sans-serif","fontMono":"ui-monospace, SFMono-Regular, Menlo, Consolas, monospace"}};
+    const SUMMARY_TEXT = "Q1 Infra Decision: Self-Hosted vs Managed\nTakeaway: Move static preview hosting to GitHub Pages now; defer hosted backend until 5,000+ weekly active cards.\n- Key Comparison: \n- Highlights: Zero API burn: Users spend their own coding-agent tokens or paste Markdown directly / Single-file output: One HTML file works offline in Slack, Discord, email, and mobile / Instant theme swap: Built-in `bento`, `editorial`, `terminal`, `nord`, `notion`, and `sunset` themes\n- Action Plan: Publish CLI \u0026 Skill: Ship `npx bentocard` and `SKILL.md` for Claude Code, Codex, and Cursor / Collect Theme PRs: Open 10+ beginner-friendly theme issues in `src/themes.js` / Add PNG Export: Ship optional local Playwright/Canvas screenshot helper";
+    document.getElementById("themeSelect").addEventListener("change", (e) => {
+      const t = THEMES[e.target.value];
+      if (!t) return;
+      const r = document.documentElement.style;
+      r.setProperty("--bg", t.bg);
+      r.setProperty("--surface", t.surface);
+      r.setProperty("--surface-alt", t.surfaceAlt);
+      r.setProperty("--border", t.border);
+      r.setProperty("--text", t.text);
+      r.setProperty("--muted", t.muted);
+      r.setProperty("--accent", t.accent);
+      r.setProperty("--accent-soft", t.accentSoft);
+      r.setProperty("--good", t.good);
+      r.setProperty("--good-soft", t.goodSoft);
+      r.setProperty("--warn", t.warn);
+      r.setProperty("--warn-soft", t.warnSoft);
+      r.setProperty("--bad", t.bad);
+      r.setProperty("--bad-soft", t.badSoft);
+      r.setProperty("--font-sans", t.fontSans);
+    });
+    document.getElementById("copyBtn").addEventListener("click", async (e) => {
+      try {
+        await navigator.clipboard.writeText(SUMMARY_TEXT);
+        e.target.textContent = "Copied!";
+        setTimeout(() => { e.target.textContent = "Copy text summary"; }, 1500);
+      } catch {
+        e.target.textContent = "Copy failed";
+      }
+    });
+  </script>
+</body>
+</html>
